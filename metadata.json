@@ -1,0 +1,6 @@
+{
+  "name": "Tan-Tan Service | بوابة طانطان الرقمية للخدمات",
+  "description": "الدليل الرقمي والمنصة الخدمية الأولى لمدينة طانطان ونواحيها. تصفح الخدمات، ابحث عن الحرفيين، وتواصل معهم مباشرة عبر الواتساب والمكالمات مجاناً.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

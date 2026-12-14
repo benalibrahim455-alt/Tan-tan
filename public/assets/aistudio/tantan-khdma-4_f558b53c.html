@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>طانطان خدمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --sand:#F5EFE0; --clay:#C8853A; --clay-d:#A06828; --clay-l:#FFF4E6;
+  --night:#1A1A2E; --slate:#2E3A4A; --white:#FFFFFF;
+  --muted:#7A8A9A; --green:#25D366; --red:#E53E3E; --border:#E2D9C8;
+}
+body { font-family:'Cairo',sans-serif; background:#EDE7D8; min-height:100vh; }
+
+/* ══ SCREENS ══ */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ══ PHONE SHELL (only on welcome) ══ */
+.phone-wrap { display:flex; justify-content:center; align-items:flex-start; padding:20px 12px; min-height:100vh; }
+.phone { width:100%; max-width:400px; background:var(--sand); border-radius:36px; overflow:hidden;
+  box-shadow:0 30px 80px rgba(26,26,46,.25),0 0 0 2px rgba(200,133,58,.3); }
+
+/* ══ COMMON HEADER ══ */
+.app-header { background:var(--night); padding:16px 20px; display:flex; align-items:center; gap:12px; }
+.app-header .back { width:36px; height:36px; background:rgba(255,255,255,.1); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; color:#fff; font-size:18px; }
+.app-header .logo { font-size:18px; font-weight:900; color:#fff; flex:1; }
+.app-header .logo span { color:var(--clay); }
+.app-header .badge { background:var(--clay); color:#fff; font-size:11px; font-weight:700;
+  padding:4px 10px; border-radius:20px; }
+
+/* ══ WELCOME SCREEN ══ */
+.w-header { background:var(--night); padding:0 24px 32px; text-align:center; position:relative; }
+.w-logo { display:flex; align-items:center; justify-content:center; gap:10px; padding:20px 0 8px; }
+.w-logo-icon { width:48px; height:48px; background:var(--clay); border-radius:14px;
+  display:flex; align-items:center; justify-content:center; font-size:24px; }
+.w-logo-text { font-size:28px; font-weight:900; color:#fff; }
+.w-logo-text span { color:var(--clay); }
+.w-tagline { font-size:13px; color:rgba(255,255,255,.5); }
+.w-header::after { content:''; display:block; position:absolute; bottom:-1px; left:0; right:0;
+  height:28px; background:var(--sand); border-radius:28px 28px 0 0; }
+.w-content { padding:20px 20px 30px; }
+.city-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(200,133,58,.12);
+  border:1px solid rgba(200,133,58,.35); border-radius:20px; padding:5px 14px;
+  font-size:13px; font-weight:600; color:var(--clay-d); margin-bottom:18px; }
+.w-title { font-size:22px; font-weight:900; color:var(--night); margin-bottom:5px; }
+.w-sub { font-size:13px; color:var(--muted); margin-bottom:22px; }
+.role-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px; }
+.role-card { background:var(--white); border-radius:20px; padding:20px 14px; text-align:center;
+  cursor:pointer; border:2px solid transparent; transition:all .2s;
+  box-shadow:0 2px 12px rgba(26,26,46,.07); }
+.role-card:hover,.role-card.active { border-color:var(--clay); background:var(--clay-l);
+  box-shadow:0 4px 20px rgba(200,133,58,.2); }
+.role-icon { width:58px; height:58px; background:#F0EBE0; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 10px; }
+.role-card.active .role-icon { background:rgba(200,133,58,.15); }
+.role-title { font-size:16px; font-weight:800; color:var(--night); margin-bottom:3px; }
+.role-desc { font-size:11px; color:var(--muted); }
+.btn { width:100%; padding:15px; border:none; border-radius:16px; font-family:'Cairo',sans-serif;
+  font-size:15px; font-weight:700; cursor:pointer; transition:all .2s; }
+.btn-primary { background:var(--clay); color:#fff; box-shadow:0 4px 16px rgba(200,133,58,.4); margin-bottom:12px; }
+.btn-primary:hover { background:var(--clay-d); }
+.btn-secondary { background:var(--night); color:#fff; }
+.btn-secondary:hover { background:var(--slate); }
+.btn-outline { background:transparent; color:var(--clay); border:2px solid var(--clay); }
+
+/* ══ FORM SCREEN ══ */
+.form-screen { background:var(--sand); flex:1; }
+.form-body { padding:24px 20px; flex:1; overflow-y:auto; }
+.form-title { font-size:20px; font-weight:900; color:var(--night); margin-bottom:4px; }
+.form-sub { font-size:13px; color:var(--muted); margin-bottom:24px; }
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:13px; font-weight:700; color:var(--slate); margin-bottom:6px; }
+.field input, .field select, .field textarea {
+  width:100%; padding:13px 14px; border:2px solid var(--border); border-radius:14px;
+  font-family:'Cairo',sans-serif; font-size:14px; background:var(--white);
+  color:var(--night); outline:none; transition:border .2s; }
+.field input:focus,.field select:focus,.field textarea:focus { border-color:var(--clay); }
+.field textarea { resize:none; height:80px; }
+.field .hint { font-size:11px; color:var(--muted); margin-top:4px; }
+.wa-field { display:flex; gap:8px; align-items:center; }
+.wa-prefix { background:var(--green); color:#fff; padding:13px 12px; border-radius:14px;
+  font-size:13px; font-weight:700; white-space:nowrap; }
+.wa-field input { flex:1; }
+.error-msg { background:#FFF5F5; border:1px solid #FEB2B2; border-radius:10px;
+  padding:10px 14px; font-size:13px; color:var(--red); margin-bottom:14px; display:none; }
+.error-msg.show { display:block; }
+.success-msg { background:#F0FFF4; border:1px solid #9AE6B4; border-radius:10px;
+  padding:10px 14px; font-size:13px; color:#276749; margin-bottom:14px; display:none; }
+.success-msg.show { display:block; }
+.divider { text-align:center; color:var(--muted); font-size:13px; margin:16px 0;
+  position:relative; }
+.divider::before { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:var(--border); }
+.divider span { background:var(--sand); padding:0 12px; position:relative; }
+
+/* ══ DASHBOARD ══ */
+.dash-screen { background:#F0EAD8; flex:1; min-height:100vh; }
+.dash-header { background:var(--night); padding:20px; }
+.dash-welcome { font-size:13px; color:rgba(255,255,255,.55); margin-bottom:2px; }
+.dash-name { font-size:20px; font-weight:900; color:#fff; }
+.dash-name span { color:var(--clay); }
+.dash-body { padding:16px; overflow-y:auto; }
+.section-hd { font-size:14px; font-weight:700; color:var(--slate); margin-bottom:12px;
+  display:flex; align-items:center; gap:6px; }
+.section-hd::before { content:''; width:3px; height:16px; background:var(--clay);
+  border-radius:2px; display:inline-block; }
+
+/* STATS */
+.stats-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+.stat-card { background:var(--white); border-radius:16px; padding:16px;
+  box-shadow:0 2px 10px rgba(26,26,46,.07); text-align:center; }
+.stat-num { font-size:26px; font-weight:900; color:var(--clay); }
+.stat-lbl { font-size:11px; color:var(--muted); }
+
+/* WORKER CARD */
+.worker-card { background:var(--white); border-radius:18px; padding:16px; margin-bottom:12px;
+  box-shadow:0 2px 10px rgba(26,26,46,.07); display:flex; gap:12px; align-items:flex-start; }
+.worker-avatar { width:50px; height:50px; background:var(--clay-l); border-radius:14px;
+  display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.worker-info { flex:1; min-width:0; }
+.worker-name { font-size:15px; font-weight:800; color:var(--night); margin-bottom:2px; }
+.worker-service { font-size:12px; color:var(--clay-d); font-weight:600; margin-bottom:4px; }
+.worker-desc { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:8px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.worker-actions { display:flex; gap:8px; }
+.btn-wa-sm { display:flex; align-items:center; gap:5px; padding:8px 14px; background:var(--green);
+  color:#fff; border:none; border-radius:10px; font-family:'Cairo',sans-serif; font-size:12px;
+  font-weight:700; cursor:pointer; text-decoration:none; }
+.btn-wa-sm svg { flex-shrink:0; }
+.btn-call-sm { display:flex; align-items:center; gap:5px; padding:8px 14px; background:var(--clay);
+  color:#fff; border:none; border-radius:10px; font-family:'Cairo',sans-serif; font-size:12px;
+  font-weight:700; cursor:pointer; text-decoration:none; }
+
+/* SERVICE TAG */
+.svc-tag { display:inline-block; background:rgba(200,133,58,.1); color:var(--clay-d);
+  border-radius:8px; padding:3px 8px; font-size:11px; font-weight:600; margin-left:4px; }
+
+/* MY PROFILE CARD */
+.profile-card { background:var(--white); border-radius:18px; padding:20px; margin-bottom:16px;
+  box-shadow:0 2px 10px rgba(26,26,46,.07); }
+.profile-avatar { width:64px; height:64px; background:var(--clay-l); border-radius:18px;
+  display:flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:12px; }
+.profile-name { font-size:18px; font-weight:900; color:var(--night); }
+.profile-service { font-size:13px; color:var(--clay-d); font-weight:600; margin-bottom:6px; }
+.profile-desc { font-size:13px; color:var(--muted); line-height:1.5; }
+
+/* BOTTOM NAV */
+.bottom-nav { background:var(--night); display:flex; padding:10px 0 16px; position:sticky; bottom:0; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; opacity:.45; transition:opacity .2s; border:none; background:transparent; }
+.nav-item.active { opacity:1; }
+.nav-icon { font-size:20px; }
+.nav-lbl { font-size:10px; font-weight:600; color:#fff; }
+
+/* TABS */
+.tabs { display:flex; background:var(--white); border-radius:14px; padding:4px; gap:4px; margin-bottom:16px;
+  box-shadow:0 2px 8px rgba(26,26,46,.07); }
+.tab { flex:1; padding:10px; border:none; border-radius:10px; font-family:'Cairo',sans-serif;
+  font-size:13px; font-weight:700; cursor:pointer; background:transparent; color:var(--muted);
+  transition:all .2s; }
+.tab.active { background:var(--clay); color:#fff; }
+
+/* EMPTY STATE */
+.empty { text-align:center; padding:40px 20px; color:var(--muted); }
+.empty-icon { font-size:48px; margin-bottom:12px; }
+.empty-text { font-size:14px; font-weight:600; }
+.empty-sub { font-size:12px; margin-top:4px; }
+
+/* FILTER */
+.filter-bar { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none; }
+.filter-bar::-webkit-scrollbar { display:none; }
+.filter-chip { padding:7px 14px; border-radius:20px; border:1.5px solid var(--border);
+  font-family:'Cairo',sans-serif; font-size:12px; font-weight:600; cursor:pointer;
+  white-space:nowrap; background:var(--white); color:var(--slate); transition:all .2s; flex-shrink:0; }
+.filter-chip.active { background:var(--clay); color:#fff; border-color:var(--clay); }
+
+/* LOGOUT */
+.btn-logout { background:transparent; border:2px solid #FEB2B2; color:var(--red);
+  border-radius:14px; padding:12px; font-family:'Cairo',sans-serif; font-size:14px;
+  font-weight:700; cursor:pointer; width:100%; margin-top:16px; }
+
+/* LOADING */
+.loading { display:flex; align-items:center; justify-content:center; padding:30px;
+  color:var(--muted); font-size:14px; gap:8px; }
+.spinner { width:20px; height:20px; border:3px solid var(--border); border-top-color:var(--clay);
+  border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* RESPONSIVE */
+@media(max-width:400px) {
+  .role-title { font-size:14px; }
+  .worker-name { font-size:14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1: WELCOME
+══════════════════════════════════════ -->
+<div id="screen-welcome" class="screen phone-wrap">
+  <div class="phone">
+    <div class="w-header">
+      <div class="w-logo">
+        <div class="w-logo-icon">🏗️</div>
+        <div class="w-logo-text">طانطان <span>خدمة</span></div>
+      </div>
+      <div class="w-tagline">منصة جميع الخدمات بمدينة طانطان</div>
+    </div>
+    <div class="w-content">
+      <div class="city-badge">📍 مدينة طانطان — جهة كلميم واد نون</div>
+      <div class="w-title">كيف تريد استخدام المنصة؟</div>
+      <div class="w-sub">اختر دورك للبدء</div>
+      <div class="role-cards">
+        <div class="role-card active" id="role-worker" onclick="selectRole('worker')">
+          <div class="role-icon">👷</div>
+          <div class="role-title">عامل</div>
+          <div class="role-desc">اعرض خدمتك واكسب من مهارتك</div>
+        </div>
+        <div class="role-card" id="role-client" onclick="selectRole('client')">
+          <div class="role-icon">🏠</div>
+          <div class="role-title">زبون</div>
+          <div class="role-desc">ابحث عن حرفي في طانطان</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="goToRegister()">إنشاء حساب جديد</button>
+      <button class="btn btn-secondary" onclick="goToLogin()">هل لديك حساب؟ تسجيل الدخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2: REGISTER
+══════════════════════════════════════ -->
+<div id="screen-register" class="screen form-screen">
+  <div class="app-header">
+    <button class="back" onclick="showScreen('screen-welcome')">←</button>
+    <div class="logo">طانطان <span>خدمة</span></div>
+    <div class="badge" id="reg-role-badge">عامل</div>
+  </div>
+  <div class="form-body">
+    <div class="form-title">إنشاء حساب</div>
+    <div class="form-sub">أدخل بياناتك للتسجيل</div>
+    <div class="error-msg" id="reg-error"></div>
+    <div class="field">
+      <label>الاسم الكامل</label>
+      <input type="text" id="reg-name" placeholder="مثال: محمد الأمين">
+    </div>
+    <div class="field">
+      <label>رقم الهاتف</label>
+      <input type="tel" id="reg-phone" placeholder="06XXXXXXXX" maxlength="10">
+      <div class="hint">سيستخدمه الزبناء للتواصل معك</div>
+    </div>
+    <div class="field">
+      <label>رقم الواتساب</label>
+      <div class="wa-field">
+        <div class="wa-prefix">🇲🇦 +212</div>
+        <input type="tel" id="reg-wa" placeholder="6XXXXXXXX" maxlength="9">
+      </div>
+      <div class="hint">الزبون سيتواصل معك عبر واتساب مباشرة</div>
+    </div>
+    <div id="worker-fields">
+      <div class="field">
+        <label>نوع الخدمة</label>
+        <select id="reg-service" onchange="toggleOtherService(this.value)">
+          <option value="">اختر الخدمة...</option>
+          <option>⚡ كهرباء</option>
+          <option>🔧 سباكة</option>
+          <option>🎨 صباغة</option>
+          <option>🧹 تنظيف</option>
+          <option>❄️ كليماتيزور</option>
+          <option>🚗 ميكانيك</option>
+          <option>🛋️ نجار</option>
+          <option>📦 نقل عفش</option>
+          <option>🍽️ طباخ / تقديم وجبات</option>
+          <option>🚕 نقل أشخاص</option>
+          <option>🏗️ بناء وأشغال</option>
+          <option>🪟 حدادة</option>
+          <option>📱 تصليح هاتف</option>
+          <option>💇 حلاق</option>
+          <option>🪡 خياطة</option>
+          <option>📸 تصوير</option>
+          <option>🎓 دروس خصوصية</option>
+          <option>🐄 بيع لحوم</option>
+          <option>🌿 بستنة</option>
+          <option>🔒 قفال</option>
+          <option>🖥️ إعلاميات</option>
+          <option>🎉 تنظيم حفلات</option>
+          <option value="other">✏️ أخرى — اكتب خدمتك</option>
+        </select>
+        <div id="other-service-wrap" style="display:none;margin-top:10px;">
+          <input type="text" id="reg-service-other" placeholder="اكتب نوع خدمتك هنا...">
+        </div>
+      </div>
+      <div class="field">
+        <label>وصف الخدمة</label>
+        <textarea id="reg-desc" placeholder="اشرح خدمتك باختصار... مثال: كهربائي بتجربة 10 سنوات، متخصص في التركيبات والإصلاحات"></textarea>
+      </div>
+    </div>
+    <div id="client-fields" style="display:none;">
+      <div class="field">
+        <label>شنو خاصك؟ (اختياري)</label>
+        <select id="reg-need" onchange="toggleOtherNeed(this.value)">
+          <option value="">اختر نوع الخدمة...</option>
+          <option>⚡ كهرباء</option>
+          <option>🔧 سباكة</option>
+          <option>🎨 صباغة</option>
+          <option>🧹 تنظيف</option>
+          <option>❄️ كليماتيزور</option>
+          <option>🚗 ميكانيك</option>
+          <option>🛋️ نجار</option>
+          <option>📦 نقل عفش</option>
+          <option>🍽️ طباخ / تقديم وجبات</option>
+          <option>🚕 نقل أشخاص</option>
+          <option>🏗️ بناء وأشغال</option>
+          <option>🪟 حدادة</option>
+          <option>📱 تصليح هاتف</option>
+          <option>💇 حلاق</option>
+          <option>🪡 خياطة</option>
+          <option>📸 تصوير</option>
+          <option>🎓 دروس خصوصية</option>
+          <option>🐄 بيع لحوم</option>
+          <option>🌿 بستنة</option>
+          <option>🔒 قفال</option>
+          <option>🖥️ إعلاميات</option>
+          <option>🎉 تنظيم حفلات</option>
+          <option value="other">✏️ أخرى — اكتب طلبك</option>
+        </select>
+        <div id="other-need-wrap" style="display:none;margin-top:10px;">
+          <input type="text" id="reg-need-other" placeholder="اكتب شنو خاصك هنا...">
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <textarea id="reg-need-desc" placeholder="وصف إضافي (اختياري)... مثال: خاصني سبّاك يصلح كاسكيطة في دار الحي القديم" style="margin-top:0;"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>كلمة السر</label>
+      <input type="password" id="reg-pass" placeholder="كلمة السر">
+    </div>
+    <button class="btn btn-primary" onclick="doRegister()">تسجيل</button>
+    <div class="divider"><span>أو</span></div>
+    <button class="btn btn-outline" onclick="goToLogin()">لدي حساب — تسجيل الدخول</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3: LOGIN
+══════════════════════════════════════ -->
+<div id="screen-login" class="screen form-screen">
+  <div class="app-header">
+    <button class="back" onclick="showScreen('screen-welcome')">←</button>
+    <div class="logo">طانطان <span>خدمة</span></div>
+  </div>
+  <div class="form-body">
+    <div class="form-title">تسجيل الدخول</div>
+    <div class="form-sub">أدخل رقم هاتفك وكلمة السر</div>
+    <div class="error-msg" id="login-error"></div>
+    <div class="success-msg" id="login-success"></div>
+    <div class="field">
+      <label>رقم الهاتف</label>
+      <input type="tel" id="login-phone" placeholder="06XXXXXXXX">
+    </div>
+    <div class="field">
+      <label>كلمة السر</label>
+      <input type="password" id="login-pass" placeholder="كلمة السر">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+    <div class="divider"><span>أو</span></div>
+    <button class="btn btn-outline" onclick="goToRegister()">حساب جديد</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4: WORKER DASHBOARD
+══════════════════════════════════════ -->
+<div id="screen-worker" class="screen dash-screen">
+  <div class="dash-header">
+    <div class="app-header" style="padding:0;background:transparent;">
+      <div style="flex:1;">
+        <div class="dash-welcome">مرحباً بك 👋</div>
+        <div class="dash-name" id="w-dash-name">محمد <span>العامل</span></div>
+      </div>
+      <div class="badge" id="w-dash-service">خدمة</div>
+    </div>
+  </div>
+  <div class="dash-body" id="w-dash-body">
+    <!-- filled by JS -->
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="wTab('home',this)">
+      <div class="nav-icon">🏠</div><div class="nav-lbl">الرئيسية</div>
+    </button>
+    <button class="nav-item" onclick="wTab('explore',this)">
+      <div class="nav-icon">🔍</div><div class="nav-lbl">استكشاف</div>
+    </button>
+    <button class="nav-item" onclick="wTab('profile',this)">
+      <div class="nav-icon">👤</div><div class="nav-lbl">حسابي</div>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 5: CLIENT DASHBOARD
+══════════════════════════════════════ -->
+<div id="screen-client" class="screen dash-screen">
+  <div class="dash-header">
+    <div class="app-header" style="padding:0;background:transparent;">
+      <div style="flex:1;">
+        <div class="dash-welcome">مرحباً بك 👋</div>
+        <div class="dash-name" id="c-dash-name">الزبون <span>الكريم</span></div>
+      </div>
+      <div class="badge">زبون</div>
+    </div>
+  </div>
+  <div class="dash-body" id="c-dash-body">
+    <!-- filled by JS -->
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="cTab('browse',this)">
+      <div class="nav-icon">🔍</div><div class="nav-lbl">ابحث</div>
+    </button>
+    <button class="nav-item" onclick="cTab('profile',this)">
+      <div class="nav-icon">👤</div><div class="nav-lbl">حسابي</div>
+    </button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA LAYER — localStorage
+// ══════════════════════════════════════
+const DB = {
+  getUsers() { return JSON.parse(localStorage.getItem('tt_users') || '[]'); },
+  saveUsers(u) { localStorage.setItem('tt_users', JSON.stringify(u)); },
+  getSession() { return JSON.parse(localStorage.getItem('tt_session') || 'null'); },
+  saveSession(s) { localStorage.setItem('tt_session', JSON.stringify(s)); },
+  clearSession() { localStorage.removeItem('tt_session'); },
+  addUser(user) {
+    const users = DB.getUsers();
+    user.id = Date.now();
+    user.createdAt = new Date().toLocaleDateString('ar-MA');
+    users.push(user);
+    DB.saveUsers(users);
+    return user;
+  },
+  findUser(phone, pass) {
+    return DB.getUsers().find(u => u.phone === phone && u.pass === pass);
+  },
+  findByPhone(phone) {
+    return DB.getUsers().find(u => u.phone === phone);
+  },
+  getWorkers() {
+    return DB.getUsers().filter(u => u.role === 'worker');
+  },
+  updateUser(id, data) {
+    const users = DB.getUsers();
+    const idx = users.findIndex(u => u.id === id);
+    if (idx !== -1) { users[idx] = {...users[idx], ...data}; DB.saveUsers(users); }
+  }
+};
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let selectedRole = 'worker';
+let currentWorkerTab = 'home';
+let currentClientTab = 'browse';
+let currentFilter = 'الكل';
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selectRole(role) {
+  selectedRole = role;
+  document.getElementById('role-worker').classList.toggle('active', role==='worker');
+  document.getElementById('role-client').classList.toggle('active', role==='client');
+}
+
+function goToRegister() {
+  document.getElementById('reg-role-badge').textContent = selectedRole==='worker' ? 'عامل' : 'زبون';
+  document.getElementById('worker-fields').style.display = selectedRole==='worker' ? 'block' : 'none';
+  document.getElementById('client-fields').style.display = selectedRole==='client' ? 'block' : 'none';
+  document.getElementById('reg-error').classList.remove('show');
+  showScreen('screen-register');
+}
+
+function goToLogin() {
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('login-success').classList.remove('show');
+  showScreen('screen-login');
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const wa = document.getElementById('reg-wa').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('reg-error');
+
+  if (!name || !phone || !wa || !pass) {
+    errEl.textContent = '⚠️ يرجى ملء جميع الحقول'; errEl.classList.add('show'); return;
+  }
+  if (phone.length < 9) {
+    errEl.textContent = '⚠️ رقم الهاتف غير صحيح'; errEl.classList.add('show'); return;
+  }
+  if (DB.findByPhone(phone)) {
+    errEl.textContent = '⚠️ رقم الهاتف مسجل مسبقاً'; errEl.classList.add('show'); return;
+  }
+
+  const waClean = wa.replace(/[^0-9]/g,'');
+  const waFull = waClean.startsWith('212') ? waClean : waClean.startsWith('0') ? '212'+waClean.slice(1) : '212'+waClean;
+  const phoneClean = phone.replace(/[^0-9]/g,'');
+  let userData = { name, phone: phoneClean, wa: waFull, pass, role: selectedRole };
+
+  if (selectedRole === 'worker') {
+    let service = document.getElementById('reg-service').value;
+    if (service === 'other') service = document.getElementById('reg-service-other').value.trim();
+    const desc = document.getElementById('reg-desc').value.trim();
+    if (!service) { errEl.textContent = '⚠️ اختر أو اكتب نوع الخدمة'; errEl.classList.add('show'); return; }
+    userData.service = service;
+    userData.desc = desc || 'متوفر للعمل في طانطان';
+  }
+  if (selectedRole === 'client') {
+    let need = document.getElementById('reg-need').value;
+    if (need === 'other') need = document.getElementById('reg-need-other').value.trim();
+    const needDesc = document.getElementById('reg-need-desc').value.trim();
+    userData.need = need || '';
+    userData.needDesc = needDesc || '';
+  }
+
+  const user = DB.addUser(userData);
+  DB.saveSession(user);
+  errEl.classList.remove('show');
+
+  if (user.role === 'worker') loadWorkerDash(user);
+  else loadClientDash(user);
+}
+
+function doLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  const okEl = document.getElementById('login-success');
+
+  const user = DB.findUser(phone, pass);
+  if (!user) {
+    errEl.textContent = '⚠️ رقم الهاتف أو كلمة السر غير صحيحة'; errEl.classList.add('show'); return;
+  }
+  errEl.classList.remove('show');
+  okEl.textContent = '✅ مرحباً ' + user.name + '!'; okEl.classList.add('show');
+  DB.saveSession(user);
+  setTimeout(() => {
+    if (user.role === 'worker') loadWorkerDash(user);
+    else loadClientDash(user);
+  }, 800);
+}
+
+function doLogout() {
+  DB.clearSession();
+  showScreen('screen-welcome');
+}
+
+// ══════════════════════════════════════
+// WORKER DASHBOARD
+// ══════════════════════════════════════
+function loadWorkerDash(user) {
+  const workers = DB.getWorkers();
+  document.getElementById('w-dash-name').innerHTML = user.name.split(' ')[0] + ' <span>' + user.service.split(' ').slice(1).join(' ') + '</span>';
+  document.getElementById('w-dash-service').textContent = user.service;
+  renderWorkerTab('home', user);
+  showScreen('screen-worker');
+}
+
+function wTab(tab, btn) {
+  currentWorkerTab = tab;
+  document.querySelectorAll('#screen-worker .nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const user = DB.getSession();
+  renderWorkerTab(tab, user);
+}
+
+function renderWorkerTab(tab, user) {
+  const body = document.getElementById('w-dash-body');
+  const workers = DB.getWorkers();
+
+  if (tab === 'home') {
+    const others = workers.filter(w => w.id !== user.id);
+    body.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">${workers.length}</div><div class="stat-lbl">عمال مسجلين</div></div>
+        <div class="stat-card"><div class="stat-num">${others.length}</div><div class="stat-lbl">زملاء في المنصة</div></div>
+      </div>
+      <div class="section-hd">زبائن يحتاجون خدمة</div>
+      ${DB.getUsers().filter(u=>u.role==='client').length ? DB.getUsers().filter(u=>u.role==='client').map(renderWorkerCard).join('') : emptyState('لا يوجد زبائن بعد','شارك المنصة في طانطان!')}
+      <div class="section-hd" style="margin-top:16px;">زملاؤك العمال</div>
+      ${others.length ? others.map(renderWorkerCard).join('') : emptyState('لا يوجد زملاء بعد','')}
+    `;
+  } else if (tab === 'explore') {
+    const services = ['الكل',...new Set(workers.map(w=>w.service))];
+    body.innerHTML = `
+      <div class="section-hd">ابحث عن عامل</div>
+      <div class="field" style="margin-bottom:12px;">
+        <input type="text" id="w-search-input" placeholder="ابحث باسم العامل أو الخدمة..."
+          oninput="searchWorkers(this.value,'w')"
+          style="border-radius:14px;padding:12px 14px;width:100%;font-family:Cairo,sans-serif;font-size:14px;border:2px solid #E2D9C8;background:#fff;outline:none;">
+      </div>
+      <div class="filter-bar" id="w-filter-bar">
+        ${services.map(s=>`<div class="filter-chip${s===currentFilter?' active':''}" onclick="filterWorkers('${s}','w')">${s}</div>`).join('')}
+      </div>
+      <div id="w-workers-list">
+        ${renderFilteredWorkers(currentFilter, workers)}
+      </div>
+    `;
+  } else if (tab === 'profile') {
+    body.innerHTML = `
+      <div class="section-hd">ملفي الشخصي</div>
+      <div class="profile-card">
+        <div class="profile-avatar">👷</div>
+        <div class="profile-name">${user.name}</div>
+        <div class="profile-service">${user.service}</div>
+        <div class="profile-desc">${user.desc || 'لا يوجد وصف'}</div>
+      </div>
+      <div class="profile-card">
+        <div class="section-hd" style="margin-bottom:10px;">بيانات التواصل</div>
+        <div style="font-size:13px;color:var(--slate);line-height:2;">
+          📞 <strong>الهاتف:</strong> ${user.phone}<br>
+          💬 <strong>الواتساب:</strong> +${user.wa}<br>
+          📅 <strong>تاريخ التسجيل:</strong> ${user.createdAt}
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">⬅ تسجيل الخروج</button>
+    `;
+  }
+}
+
+// ══════════════════════════════════════
+// CLIENT DASHBOARD
+// ══════════════════════════════════════
+function loadClientDash(user) {
+  const parts = user.name.split(' ');
+  document.getElementById('c-dash-name').innerHTML = parts[0] + (parts[1] ? ' <span>'+parts[1]+'</span>' : '');
+  renderClientTab('browse', user);
+  showScreen('screen-client');
+}
+
+function cTab(tab, btn) {
+  currentClientTab = tab;
+  document.querySelectorAll('#screen-client .nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const user = DB.getSession();
+  renderClientTab(tab, user);
+}
+
+function renderClientTab(tab, user) {
+  const body = document.getElementById('c-dash-body');
+  const workers = DB.getWorkers();
+
+  if (tab === 'browse') {
+    const services = ['الكل',...new Set(workers.map(w=>w.service))];
+    body.innerHTML = `
+      <div class="section-hd">ابحث عن حرفي في طانطان</div>
+      <div class="field" style="margin-bottom:12px;">
+        <input type="text" id="c-search-input" placeholder="ابحث باسم العامل أو الخدمة..."
+          oninput="searchWorkers(this.value,'c')"
+          style="border-radius:14px;padding:12px 14px;width:100%;font-family:Cairo,sans-serif;font-size:14px;border:2px solid #E2D9C8;background:#fff;outline:none;">
+      </div>
+      <div class="filter-bar" id="c-filter-bar">
+        ${services.map(s=>`<div class="filter-chip${s===currentFilter?' active':''}" onclick="filterWorkers('${s}','c')">${s}</div>`).join('')}
+      </div>
+      <div id="c-workers-list">
+        ${workers.length ? renderFilteredWorkers(currentFilter, workers) : emptyState('لا يوجد عمال بعد','شارك المنصة مع الحرفيين في طانطان!')}
+      </div>
+    `;
+  } else if (tab === 'profile') {
+    body.innerHTML = `
+      <div class="section-hd">ملفي الشخصي</div>
+      <div class="profile-card">
+        <div class="profile-avatar">🏠</div>
+        <div class="profile-name">${user.name}</div>
+        <div class="profile-service">زبون</div>
+      </div>
+      <div class="profile-card">
+        <div style="font-size:13px;color:var(--slate);line-height:2;">
+          📞 <strong>الهاتف:</strong> ${user.phone}<br>
+          📅 <strong>تاريخ التسجيل:</strong> ${user.createdAt}
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">⬅ تسجيل الخروج</button>
+    `;
+  }
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function renderWorkerCard(w) {
+  return `
+    <div class="worker-card">
+      <div class="worker-avatar">${w.service.split(' ')[0]}</div>
+      <div class="worker-info">
+        <div class="worker-name">${w.name}</div>
+        <div class="worker-service">${w.service}</div>
+        <div class="worker-desc">${w.role==='client' ? (w.need ? '🔧 يحتاج: '+w.need+(w.needDesc?' — '+w.needDesc:'') : 'زبون في طانطان') : (w.desc || 'متوفر للعمل في طانطان')}</div>
+        <div class="worker-actions">
+          <a href="https://wa.me/${waNumber(w)}?text=${encodeURIComponent('السلام عليكم، رأيت إعلانك في طانطان خدمة، هل أنت متوفر؟')}" 
+             class="btn-wa-sm" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+            </svg>
+            واتساب
+          </a>
+          <a href="tel:${telNumber(w)}" class="btn-call-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+            </svg>
+            اتصال
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFilteredWorkers(filter, workers) {
+  const list = filter === 'الكل' ? workers : workers.filter(w => w.service === filter);
+  if (!list.length) return emptyState('لا يوجد عمال في هذه الخدمة','جرب فئة أخرى');
+  return list.map(renderWorkerCard).join('');
+}
+
+function filterWorkers(service, ctx) {
+  currentFilter = service;
+  const workers = DB.getWorkers();
+  if (ctx === 'w') {
+    document.querySelectorAll('#w-filter-bar .filter-chip').forEach(c=>{
+      c.classList.toggle('active', c.textContent===service);
+    });
+    document.getElementById('w-workers-list').innerHTML = renderFilteredWorkers(service, workers);
+  } else {
+    document.querySelectorAll('#c-filter-bar .filter-chip').forEach(c=>{
+      c.classList.toggle('active', c.textContent===service);
+    });
+    document.getElementById('c-workers-list').innerHTML = renderFilteredWorkers(service, workers);
+  }
+}
+
+function emptyState(text, sub) {
+  return `<div class="empty">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-text">${text}</div>
+    <div class="empty-sub">${sub}</div>
+  </div>`;
+}
+
+
+function waNumber(w) {
+  const raw = (w.wa || w.phone || '').replace(/[^0-9]/g,'');
+  if (!raw) return '212600000000';
+  if (raw.startsWith('212')) return raw;
+  if (raw.startsWith('0')) return '212' + raw.slice(1);
+  return '212' + raw;
+}
+
+function telNumber(w) {
+  const raw = (w.phone || w.wa || '').replace(/[^0-9]/g,'');
+  if (!raw) return '+212600000000';
+  if (raw.startsWith('212')) return '+' + raw;
+  if (raw.startsWith('0')) return '+212' + raw.slice(1);
+  return '+212' + raw;
+}
+
+function toggleOtherService(val) {
+  document.getElementById('other-service-wrap').style.display = val==='other' ? 'block' : 'none';
+  if (val !== 'other') document.getElementById('reg-service-other').value = '';
+}
+
+function toggleOtherNeed(val) {
+  document.getElementById('other-need-wrap').style.display = val==='other' ? 'block' : 'none';
+  if (val !== 'other') document.getElementById('reg-need-other').value = '';
+}
+
+function searchWorkers(query, ctx) {
+  const workers = DB.getWorkers();
+  const q = query.trim().toLowerCase();
+  const list = q === '' ? workers : workers.filter(w =>
+    w.name.toLowerCase().includes(q) ||
+    w.service.toLowerCase().includes(q) ||
+    (w.desc||'').toLowerCase().includes(q)
+  );
+  const html = list.length ? list.map(renderWorkerCard).join('') : emptyState('لا نتائج','جرب كلمة أخرى');
+  const listEl = document.getElementById(ctx==='w' ? 'w-workers-list' : 'c-workers-list');
+  if (listEl) listEl.innerHTML = html;
+  // reset filter chips
+  document.querySelectorAll('#'+(ctx==='w'?'w':'c')+'-filter-bar .filter-chip').forEach(c=>c.classList.remove('active'));
+  currentFilter = 'الكل';
+  const first = document.querySelector('#'+(ctx==='w'?'w':'c')+'-filter-bar .filter-chip');
+  if(first) first.classList.add('active');
+}
+// ══════════════════════════════════════
+// INIT — check session on load
+// ══════════════════════════════════════
+(function init() {
+  const session = DB.getSession();
+  if (session) {
+    // re-hydrate from DB in case data changed
+    const user = DB.findByPhone(session.phone, session.pass) ||
+                 DB.getUsers().find(u=>u.id===session.id);
+    if (user) {
+      DB.saveSession(user);
+      if (user.role === 'worker') loadWorkerDash(user);
+      else loadClientDash(user);
+      return;
+    }
+  }
+  showScreen('screen-welcome');
+})();
+</script>
+</body>
+</html>
